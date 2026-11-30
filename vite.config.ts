@@ -3,7 +3,16 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  build: { license: { fileName: 'third-party-licenses.md' } },
+  build: {
+    license: { fileName: 'third-party-licenses.md' },
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/@dimforge/rapier3d-compat/')) return 'physics'
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -23,7 +32,11 @@ export default defineConfig({
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
-      workbox: { clientsClaim: true, globPatterns: ['**/*.{js,css,html,png,svg,ico}'] },
+      workbox: {
+        clientsClaim: true,
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,glb,md,txt}'],
+      },
     }),
   ],
 })
