@@ -66,3 +66,5 @@ Isi `protagonist` di `src/game/player/assets.ts` dengan URL model GLB yang disaj
 Untuk integrasi Git, pilih branch produksi `main`, root repositori sebagai direktori kerja, perintah build `npm run build`, dan output `dist`. Gunakan `NODE_VERSION=24.22.3` pada pengaturan build. `wrangler.toml` mencatat direktori output Pages dan `public/_headers` mengatur cache aset. Build ini tidak memerlukan kredensial, variabel runtime, atau server aplikasi.
 
 Target perangkat mencakup browser desktop dan seluler serta pemasangan melalui PWA. Lihat [QA_REPORT.md](QA_REPORT.md) untuk cakupan verifikasi.
+
+Untuk pengaturan branch preview, dokumentasi visual, dan bukti gameplay Phase 1.1, lihat [playable preview](docs/PLAYABLE_PREVIEW.md), [panduan visual](docs/design/README.md), dan [screenshot QA](docs/screenshots/README.md).

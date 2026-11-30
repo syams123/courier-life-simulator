@@ -25,3 +25,14 @@ Runner Linux menggunakan Node.js 24.22.3, npm 11.19.1, dan Chromium 156. Tes Web
 - Safari dan perangkat Android atau iOS fisik, termasuk notch perangkat, instalasi PWA, pembaruan antarversi, dan performa GPU.
 - Pengujian per-frame atau target FPS. Profil SwiftShader menguji perilaku.
 - Deployment Cloudflare Pages, substitusi GLB dengan wajah pemilik, dan kecocokan terhadap master branding atau UI/UX yang tidak tersedia di workspace.
+
+## Phase 1.1 — Review
+
+- Diff Phase 1 terhadap `main` ditinjau, termasuk cleanup event listener, controller Rapier, tekstur, lifecycle canvas, input, collision, save dan reward.
+- Typecheck, ESLint, dan build produksi lulus. Vitest lulus 7 tes. Playwright lulus 7 skenario dengan 3 penugasan sengaja dilewati sesuai profil input. Playwright memakai Chromium dan SwiftShader.
+- Misi lulus melalui keyboard dan sentuh. Pengujian mencakup collider dinding gudang, validasi turun saat bergerak, checkpoint offline, reward tunggal, dan pemulihan konteks WebGL.
+- Emulasi landscape Pixel 7 dan viewport ringkas 568 × 320 memeriksa batas panel dan kontrol. Delapan screenshot berasal dari aksi nyata di build produksi.
+- Smoke test tiga siklus masuk, jeda, dan keluar mencatat nol draw call dalam setiap jendela 750 ms setelah jeda stabil serta nol canvas tertinggal setelah kembali ke menu. Ini pemeriksaan lifecycle. Heap dan GPU memory belum diprofilkan.
+- Satu slot save masih dibagi antartab. Safari, perangkat fisik, FPS perangkat, aset GLB pemilik, dan deployment Cloudflare masih belum diverifikasi.
+
+[Bukti screenshot](docs/screenshots/README.md) · [Panduan visual](docs/design/README.md) · [Pengaturan preview Pages](docs/PLAYABLE_PREVIEW.md)

@@ -25,3 +25,17 @@ Tempatkan aturan permainan dalam domain masing-masing. Komposisi adegan dan adap
 | Aset prosedural dan adaptor GLB | Placeholder aktif tanpa unduhan model atau decoder. Model pengganti memakai kontrak orientasi dan nama klip yang terpisah dari collider serta misi. |
 | Kualitas grafis | Low mematikan antialias dan bayangan. Medium memakai peta bayangan 1024 dan High memakai 2048. DPR maksimal 1,25 pada pointer kasar. Pepohonan dan marka jalan menggunakan instancing. |
 | Bundel 3D terpisah | Menu memuat Three/Fiber dan WASM Rapier secara lazy. Workbox mencache distribusi dengan batas 3 MiB per berkas agar permainan dapat dibuka saat offline. |
+
+## Phase 1.1 — Performa preview
+
+Scene gameplay tetap diimpor saat Mulai Baru atau Lanjutkan. Rapier berada di chunk terpisah. Service worker memuat kedua chunk ke cache di latar agar permainan dapat dibuka pertama kali dari menu yang sudah siap offline. Aset prosedural tidak membutuhkan unduhan model.
+
+| Chunk | Raw baseline → review | Gzip baseline → review | Brotli baseline → review |
+| --- | ---: | ---: | ---: |
+| Menu JS | 241.602 → 242.007 B | 76.583 → 76.737 B | 66.244 → 66.305 B |
+| Scene gameplay | 1.012.328 → 1.012.352 B | 278.839 → 278.905 B | 229.627 → 229.709 B |
+| Rapier | 2.237.128 → 2.237.128 B | 830.285 → 830.285 B | 615.480 → 615.480 B |
+
+Ukuran diukur dari output produksi dengan Node zlib. Ukuran terkompresi merupakan hasil pengukuran lokal. Encoding HTTP Cloudflare baru dapat diperiksa ketika deployment tersedia. Peringatan ukuran Vite tetap terlihat. Versi Rapier dan target build dipertahankan untuk menjaga perilaku fisika.
+
+Rendering masuk mode on-demand saat jeda. Geometri instanced untuk pohon, marka, dan kisi gudang membatasi draw calls aktif. Preset Low melewatkan render bayangan. Collider lingkungan tetap berupa bentuk primitif dan kueri tambahan hanya dijalankan saat mencoba turun dari motor. Perubahan versi Rapier atau pemisahan WASM memerlukan pengujian ulang PWA, cache, dan determinisme fisika.

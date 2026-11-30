@@ -52,7 +52,7 @@
 .pause-button { pointer-events: auto; margin: 0; min-width: 44px; padding-inline: .6rem; }
 .pause-icon { display: block; margin-inline: auto; width: .73rem; height: .9rem; border-inline: .22rem solid currentColor; }
 .keyboard-help { font-size: .73rem; color: #d0d0c2; }
-.mission-panel { position: absolute; left: 50%; bottom: var(--edge-bottom); transform: translateX(-50%); max-width: min(90vw, 25rem); width: max-content; padding: .55rem .85rem; }
+.mission-panel { position: absolute; left: var(--edge-left); bottom: var(--edge-bottom); max-width: min(34vw, 25rem); width: max-content; padding: .55rem .85rem; }
 .mission-panel p { margin: .21rem 0 .06rem; }
 .mission-name { color: #ffba5d; font-weight: 700; }
 .interact-prompt { color: #e8e1cf; }
@@ -96,11 +96,40 @@ kbd { padding: 0 .23rem; border: 1px solid #9c9584; border-radius: .23rem; }
   .touch-actions { display: grid; grid-template-columns: repeat(2, minmax(2.75rem, auto)); gap: .35rem; }
   .touch-button { margin: 0; padding: .25rem .48rem; min-width: 44px; min-height: 44px; background: #262922ee; border: 1px solid #d8d4c7ad; color: #fff; font-size: .78rem; }
   .touch-interact { background: #ff9e19; color: #20130c; }
-  .mission-panel { bottom: max(7.5rem, calc(env(safe-area-inset-bottom) + 7rem)); }
+  .mission-panel { top: calc(var(--edge-top) + clamp(5.9rem, 20vw, 10.5rem)); bottom: auto; max-width: min(58vw, 16rem); }
   .vehicle-panel { top: max(4.15rem, calc(env(safe-area-inset-top) + 3.55rem)); bottom: auto; }
   .interact-prompt kbd, .keyboard-help { display: none; }
 }
 @media (orientation: landscape) and (pointer: coarse) {
   .joystick { width: min(7rem, 25dvh); }
-  .mission-panel { bottom: var(--edge-bottom); max-width: 42vw; }
+}
+
+.splash {
+  background: radial-gradient(ellipse at 50% 32%, #392517, var(--color-background) 64%);
+}
+
+.splash .loading-dialog {
+  max-width: 26rem;
+  border-color: #ff9e195c;
+  background: #191919;
+  box-shadow: 0 1.25rem 3.5rem #0008;
+}
+
+.splash h1 {
+  margin: .65rem 0 0;
+  font-size: clamp(2rem, 8vw, 3.2rem);
+  letter-spacing: -.06em;
+}
+
+.splash .splash-brand { margin: 0; color: var(--color-primary); font-weight: 700; }
+.splash progress { height: .65rem; }
+.mission-panel[data-complete="true"] { border-color: #ff9e1988; }
+.mission-reward { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .45rem; }
+.mission-reward span { background: #ff9e1926; color: #ffd295; border-radius: .35rem; padding: .25rem .45rem; font-weight: 750; }
+.vehicle-panel meter { accent-color: var(--color-primary); }
+
+@media (orientation: landscape) and (pointer: coarse) {
+  .mission-panel { top: calc(var(--edge-top) + clamp(5.5rem, 13vw, 8rem)); max-width: min(31vw, 17rem); }
+  .map-panel { width: clamp(6.25rem, 16vw, 9.5rem); }
+  .vehicle-panel { right: var(--edge-right); }
 }

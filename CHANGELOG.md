@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 1.1 — Review dan playable preview
+
+- Rapikan splash, hierarki tombol, HUD, dan indikator imbalan.
+- Periksa penghalang sepanjang jalur turun dari motor dan koreksi konsumsi BBM saat rem.
+- Hentikan render kontinu saat jeda. Pertahankan pemisahan scene dan Rapier.
+- Tambahkan dokumentasi visual, konfigurasi preview Pages, dan delapan screenshot aktual.
+
 ## Phase 1 — Playable Foundation
 
 - Tambahkan menu game, progres loading, pengaturan grafis, kredit, dan kontrol jeda.

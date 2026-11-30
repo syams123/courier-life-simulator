@@ -14,15 +14,15 @@ const presets = {
   high: { dpr: 1.8, shadow: 2048, antialias: true },
 }
 
-
-export function Scene({ session, quality, paused, reducedMotion, onReady }: {
-  session: Session; quality: Quality; paused: boolean; reducedMotion: boolean; onReady: () => void
+export function Scene({ session, quality, paused, freezeRendering, reducedMotion, onReady }: {
+  session: Session; quality: Quality; paused: boolean; freezeRendering: boolean; reducedMotion: boolean; onReady: () => void
 }) {
   const parcel = useStore(session.state, (state) => state.profile.parcel)
   const preset = presets[quality]
   const mobile = matchMedia('(pointer: coarse)').matches
   return (
     <Canvas
+      frameloop={freezeRendering ? 'demand' : 'always'}
       dpr={[1, Math.min(mobile ? 1.25 : 1.8, preset.dpr)]}
       shadows={Boolean(preset.shadow)}
       camera={{ fov: 58, near: 0.1, far: 105 }}

@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test'
 import type { CDPSession, Locator, Page } from '@playwright/test'
 
+const screenshotDir = process.env.MASKURIR_SCREENSHOTS
+
+async function capture(page: Page, name: string) {
+  if (screenshotDir) {
+    await page.screenshot({ path: `${screenshotDir}/${name}.png`, scale: 'css', animations: 'disabled' })
+  }
+}
+
 async function waitForPosition(page: Page, axis: 'cx' | 'cy', goal: number, minimum = true) {
   await page.waitForFunction(({ attribute, threshold, atLeast }) => {
     const coordinate = document.querySelector('[data-testid="map-player"]')?.getAttribute(attribute)
@@ -36,7 +44,34 @@ async function begin(page: Page) {
 test('kurir berjalan, berkendara, mengantar, dan membuka kembali checkpoint', async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name === 'chromium-mobile', 'Skenario keyboard dijalankan pada profil desktop.')
   test.setTimeout(90_000)
-  await begin(page)
+  if (screenshotDir) {
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Network.setBypassServiceWorker', { bypass: true })
+    let release = () => {}
+    const wait = new Promise<void>((resolve) => { release = resolve })
+    const playChunk = '**/assets/Play-*.js'
+    await page.route(playChunk, async (route) => {
+      await wait
+      await route.continue()
+    })
+    try {
+      await page.goto('/')
+      await expect(page.getByRole('button', { name: 'Mulai Baru' })).toBeEnabled()
+      await capture(page, '02-main-menu')
+      await page.getByRole('combobox', { name: 'Kualitas grafis' }).selectOption('low')
+      await page.getByRole('button', { name: 'Mulai Baru' }).click()
+      await expect(page.getByText('Memuat modul permainan…')).toBeVisible()
+      await capture(page, '01-splash')
+    } finally {
+      release()
+      await page.unroute(playChunk)
+      await cdp.send('Network.setBypassServiceWorker', { bypass: false })
+    }
+    await expect(page.getByRole('img', { name: 'Minimap Graha Kenanga' })).toBeVisible({ timeout: 30_000 })
+  } else {
+    await begin(page)
+  }
+  await capture(page, '03-gudang')
   const prompt = page.getByTestId('interact-prompt')
   const mission = page.getByRole('status')
   const saldo = page.getByLabel('Saldo', { exact: true })
@@ -50,12 +85,19 @@ test('kurir berjalan, berkendara, mengantar, dan membuka kembali checkpoint', as
   expect(Number(await map.getAttribute('cy'))).toBeGreaterThan(1.0)
   await page.keyboard.up('w')
   await page.keyboard.up('Shift')
-  await page.keyboard.down('s')
-  await waitForPosition(page, 'cy', 3.9)
-  await page.keyboard.up('s')
-
+  await expect(prompt).toContainText('Terima tugas')
   await page.keyboard.press('e')
   await expect(mission).toContainText('Ambil paket')
+  await page.keyboard.down('s')
+  await waitForPosition(page, 'cy', 3.8)
+  await page.keyboard.up('s')
+  if (screenshotDir) {
+    await page.keyboard.down('d')
+    try {
+      await waitForPosition(page, 'cx', 1)
+      await capture(page, '04-berjalan')
+    } finally { await page.keyboard.up('d') }
+  }
   await moveEast(page, 'd', 3)
   await expect(prompt).toContainText('Ambil paket')
   await page.keyboard.press('e')
@@ -66,8 +108,15 @@ test('kurir berjalan, berkendara, mengantar, dan membuka kembali checkpoint', as
   await expect(mission).toContainText('Bawa paket')
   await page.keyboard.press('e')
   await expect(page.getByLabel('Panel motor')).toBeVisible()
-  await page.keyboard.press('c')
+  if (screenshotDir) {
+    await page.keyboard.down('w')
+    try {
+      await waitForPosition(page, 'cx', 16)
+      await capture(page, '05-berkendara')
+    } finally { await page.keyboard.up('w') }
+  }
 
+  await page.keyboard.press('c')
   await moveEast(page, 'w', 28.3)
   await page.keyboard.press('e')
   await expect(page.getByLabel('Panel motor')).toBeVisible()
@@ -87,10 +136,12 @@ test('kurir berjalan, berkendara, mengantar, dan membuka kembali checkpoint', as
     finally { await page.keyboard.up(key) }
   }
   await expect(prompt).toContainText('Serahkan paket')
+  await capture(page, '07-pelanggan')
   await page.keyboard.press('e')
   await expect(mission).toContainText('Paket diterima')
   await expect(saldo).toContainText('25.000')
   await expect(page.getByText('0 paket · 40 XP')).toBeVisible()
+  await capture(page, '08-reward')
   await page.keyboard.press('e')
   await expect(saldo).toContainText('25.000')
 
@@ -138,6 +189,14 @@ test('misi pengiriman selesai dengan kontrol sentuh di viewport seluler', async 
   await expect(mission).toContainText('Bawa paket')
   await interact.tap()
   await expect(page.getByRole('group', { name: 'Joystick setir' })).toBeVisible()
+  if (screenshotDir) {
+    const portrait = page.viewportSize()
+    if (!portrait) throw new Error('Viewport seluler belum tersedia.')
+    await page.setViewportSize({ width: portrait.height, height: portrait.width })
+    await expect(page.getByRole('group', { name: 'Joystick setir' })).toBeInViewport()
+    await capture(page, '06-hud-landscape')
+    await page.setViewportSize(portrait)
+  }
   await page.getByRole('button', { name: 'Kamera' }).tap()
   await holdTouch(devtools, page.getByRole('button', { name: 'Gas' }), () => waitForPosition(page, 'cx', 28.3))
   await holdTouch(devtools, page.getByRole('button', { name: 'Rem' }),
@@ -164,6 +223,13 @@ test('misi pengiriman selesai dengan kontrol sentuh di viewport seluler', async 
   await expect(interact).toBeInViewport()
   await expect(page.getByRole('img', { name: 'Minimap Graha Kenanga' })).toBeInViewport()
   await expect(page.getByRole('button', { name: 'Jeda' })).toBeInViewport()
+  await page.setViewportSize({ width: 568, height: 320 })
+  const joystick = await page.getByRole('group', { name: 'Joystick gerak' }).boundingBox()
+  const panel = await page.locator('.mission-panel').boundingBox()
+  const actions = await page.locator('.touch-actions').boundingBox()
+  if (!joystick || !panel || !actions) throw new Error('HUD landscape tidak lengkap.')
+  expect(panel.y + panel.height).toBeLessThan(joystick.y)
+  expect(panel.x + panel.width).toBeLessThan(actions.x)
 })
 
 test('WebGL yang terputus menjeda permainan dan dapat dipulihkan', async ({ page }, testInfo) => {

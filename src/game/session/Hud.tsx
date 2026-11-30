@@ -1,19 +1,20 @@
 import { useStore } from 'zustand'
-import { missionText } from '../delivery/mission'
+import { missionText, reward } from '../delivery/mission'
 import { bounds, customer, distance, houses, roads } from '../world/layout'
 import { interactionLabel, target } from './session'
 import type { Session } from './session'
 
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
 
-export function Hud({ session, onPause }: { session: Session; onPause: () => void }) {
+export function Hud({ session, onPause, inactive }: { session: Session; onPause: () => void; inactive: boolean }) {
   const { profile, frame, notice } = useStore(session.state)
   const destination = target(profile, frame)
   const [x, z] = frame.position
   const label = interactionLabel(profile, frame)
+  const complete = profile.stage === 'complete'
 
   return (
-    <div className="game-hud">
+    <div className="game-hud" inert={inactive}>
       <div className="map-panel">
         <svg className="map" viewBox={`${bounds.left} ${bounds.north} ${bounds.right - bounds.left} ${bounds.south - bounds.north}`}
           role="img" aria-label="Minimap Graha Kenanga">
@@ -36,13 +37,21 @@ export function Hud({ session, onPause }: { session: Session; onPause: () => voi
         </div>
         <button type="button" className="pause-button" onClick={onPause} aria-label="Jeda"><span className="pause-icon" aria-hidden="true" /></button>
       </div>
-      <div className="mission-panel">
+      <div className="mission-panel" data-complete={complete}>
         <div className="mission-name">Pengiriman pertama</div>
         <p role="status">{missionText[profile.stage]}</p>
-        <p className="interact-prompt" aria-label="Aksi terdekat" data-testid="interact-prompt">
-          <kbd>E</kbd> {notice || label}
-        </p>
-        <p className="keyboard-help">{frame.riding ? 'W gas · S rem · A/D belok · C kamera' : 'WASD gerak · Shift lari · Seret mouse untuk kamera'}</p>
+        {complete ? (
+          <div className="mission-reward" aria-label="Imbalan pengiriman">
+            <span>+{rupiah.format(reward.money)}</span><span>+{reward.xp} XP</span>
+          </div>
+        ) : (
+          <>
+            <p className="interact-prompt" aria-label="Aksi terdekat" data-testid="interact-prompt">
+              <kbd>E</kbd> {notice || label}
+            </p>
+            <p className="keyboard-help">{frame.riding ? 'W gas · S rem · A/D belok · C kamera' : 'WASD gerak · Shift lari · Seret mouse untuk kamera'}</p>
+          </>
+        )}
       </div>
       {frame.riding && (
         <div className="vehicle-panel" aria-label="Panel motor">

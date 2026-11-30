@@ -77,9 +77,10 @@ export function Controller({ session, onReady, paused, reducedMotion, asset }: {
         for (const side of [1, -1]) {
           const [x, z] = runtime.position
           const candidate: Point = [x + Math.cos(heading) * side * 1.23, z + Math.sin(heading) * side * 1.23]
-          const hit = world.intersectionWithShape(
-            { x: candidate[0], y: height, z: candidate[1] }, bodyRotation, exitShape,
-            undefined, undefined, shape,
+          const hit = world.castShape(
+            { x, y: height, z }, bodyRotation,
+            { x: candidate[0] - x, y: 0, z: candidate[1] - z },
+            exitShape, 0, 1, true, undefined, undefined, shape,
           )
           if (!hit) return candidate
         }

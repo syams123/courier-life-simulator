@@ -2,6 +2,7 @@ import { useProgress } from '@react-three/drei'
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { useStore } from 'zustand'
+import { LoadingScreen } from '../../design/LoadingScreen'
 import { usePreferences } from '../../app/preferencesStore'
 import { activeKeys, clearControls, rotateCamera } from '../input/controls'
 import { TouchControls } from '../input/TouchControls'
@@ -61,7 +62,7 @@ export default function Play({ session, fresh, leave, saveStatus }: {
         setPaused((value) => !value)
         return
       }
-      if (!playable || !activeKeys.has(event.code)) return
+      if (!playable || !activeKeys.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
       event.preventDefault()
       if (event.code === 'KeyE' && !event.repeat) input.request('interact')
       if (event.code === 'KeyC' && !event.repeat) input.request('changeCamera')
@@ -126,18 +127,11 @@ export default function Play({ session, fresh, leave, saveStatus }: {
   return (
     <div className="game-stage" ref={stage} onPointerDown={beginLook} onPointerMove={look}
       onPointerUp={stopLook} onPointerCancel={stopLook} onLostPointerCapture={stopLook}>
-      <Scene session={session} quality={quality} paused={!playable} reducedMotion={reduceMotion} onReady={sceneReady} />
-      {ready && <Hud session={session} onPause={() => setPaused(true)} />}
+      <Scene session={session} quality={quality} paused={!playable} freezeRendering={ready && !playable} reducedMotion={reduceMotion} onReady={sceneReady} />
+      {ready && <Hud session={session} onPause={() => setPaused(true)} inactive={!playable} />}
       {playable && <TouchControls input={input} riding={riding} />}
       {playable && saveStatus === 'error' && <div className="save-error" role="alert">Autosave gagal. Berhenti dan kembali ke menu untuk mencoba lagi.</div>}
-      {!ready && !contextLost && <div className="game-overlay"><div className="game-dialog loading-dialog" role="status">
-        <img src="/icons/mark.svg" alt="" width="64" height="64" />
-        <p>Menyiapkan distrik dan fisika…</p>
-        {total > 0
-          ? <progress max={100} value={progress} aria-label="Progres pemuatan aset" />
-          : <progress max={2} value={1} aria-label="Tahap pemuatan permainan" />}
-        <button type="button" onClick={leave}>Batal</button>
-      </div></div>}
+      {!ready && !contextLost && <LoadingScreen phase="world" cancel={leave} assetProgress={total > 0 ? progress : undefined} />}
       {(paused || contextLost) && <div className="game-overlay"><section className="game-dialog" role="dialog" aria-modal="true" aria-label="Jeda">
         <h1>{contextLost ? 'Koneksi grafis terputus' : 'Permainan dijeda'}</h1>
         {contextLost && <p>Menunggu pemulihan grafis. Progres dari checkpoint dapat dibuka kembali melalui menu.</p>}

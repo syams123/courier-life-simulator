@@ -82,7 +82,7 @@ describe('Kontrol', () => {
     expect(sprint.speed).toBe(topSpeed)
     expect(sprint.heading).toBeGreaterThan(0)
     expect(sprint.fuel).toBeLessThan(100)
-    expect(drive(3, 0, 0, true, true, 100, 1).speed).toBe(0)
+    expect(drive(7, 0, 0, true, true, 100, 0.1)).toMatchObject({ speed: 5.8, fuel: 100 })
     expect(drive(0, 0, 0, true, false, 0, 1).speed).toBe(0)
   })
 })

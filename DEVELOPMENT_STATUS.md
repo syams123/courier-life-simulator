@@ -16,3 +16,7 @@
 - Misi pertama membawa satu paket dari supervisor ke pelanggan dan memberi Rp25.000 serta 40 XP sekali per profil. Progres pulih melalui checkpoint IndexedDB.
 - Model wajah pemilik, rig produksi, dan penyesuaian ke dokumen visual menunggu aset acuan. Avatar prosedural aktif dan adaptor GLB tersedia.
 - Pengujian dan cakupan perangkat tercatat di [QA_REPORT.md](QA_REPORT.md). Ekonomi, karier, dan manajemen perusahaan di luar misi pertama masih dalam pengembangan.
+
+## Phase 1.1 — Review dan playable preview
+
+Gameplay pengiriman siap direview melalui build produksi. Screenshot, dokumentasi visual, dan konfigurasi preview Pages tersedia di [docs](docs/PLAYABLE_PREVIEW.md). Model karakter final dan verifikasi perangkat fisik masih terbuka.

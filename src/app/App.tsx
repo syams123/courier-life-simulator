@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { LoadingScreen } from '../design/LoadingScreen'
 import { newProfile } from '../game/session/profile'
 import type { Profile } from '../game/session/profile'
 import { createSession } from '../game/session/session'
@@ -64,12 +65,7 @@ export function App() {
 
   if (game) {
     return <GameBoundary leave={leave}>
-      <Suspense fallback={<div className="game-overlay"><div className="game-dialog loading-dialog" role="status">
-        <img src="/icons/mark.svg" alt="" width="64" height="64" />
-        <p>Memuat modul permainan…</p>
-        <progress max={2} value={0} aria-label="Tahap pemuatan permainan" />
-        <button type="button" onClick={leave}>Batal</button>
-      </div></div>}>
+      <Suspense fallback={<LoadingScreen phase="module" cancel={leave} />}>
         <Play session={game.session} fresh={game.fresh} leave={leave} saveStatus={saveStatus} />
       </Suspense>
     </GameBoundary>
