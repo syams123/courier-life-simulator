@@ -1,3 +1,3 @@
 # Paket
 
-Memiliki identitas paket, atribut fisik, dan status paket. Implementasi gameplay belum tersedia.
+Phase 1 melacak satu paket dalam `delivery/mission.ts`. Status paket mengikuti depot, pemain, motor, lalu penerima. Identitas dan inventaris multi-paket akan menjadi bagian domain ini.

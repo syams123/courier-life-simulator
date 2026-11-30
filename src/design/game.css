@@ -1,0 +1,106 @@
+.game-stage, .game-overlay {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.game-stage {
+  background: #151916;
+  touch-action: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+
+.game-stage canvas { display: block; cursor: grab; }
+.game-stage canvas:active { cursor: grabbing; }
+
+.game-hud {
+  --edge-top: max(.7rem, env(safe-area-inset-top));
+  --edge-right: max(.7rem, env(safe-area-inset-right));
+  --edge-bottom: max(.7rem, env(safe-area-inset-bottom));
+  --edge-left: max(.7rem, env(safe-area-inset-left));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: clamp(.72rem, 1.65vw, .94rem);
+}
+
+.map-panel, .stats-panel, .vehicle-panel, .mission-panel {
+  background: #181a17ed;
+  border: 1px solid #ffffff3a;
+  color: #fff;
+  border-radius: .72rem;
+  box-shadow: 0 .16rem .7rem #0005;
+}
+
+.map-panel {
+  position: absolute;
+  top: var(--edge-top);
+  left: var(--edge-left);
+  width: clamp(7rem, 20vw, 13rem);
+  padding: .32rem;
+  display: grid;
+  gap: .22rem;
+}
+
+.map { display: block; width: 100%; border-radius: .38rem; }
+.map-panel span { padding-inline: .22rem; }
+.hud-top-right { position: absolute; top: var(--edge-top); right: var(--edge-right); display: flex; align-items: flex-start; gap: .45rem; }
+.stats-panel { padding: .4rem .58rem; display: grid; gap: .1rem; text-align: right; }
+.stats-panel strong { color: #ffbc64; }
+.pause-button { pointer-events: auto; margin: 0; min-width: 44px; padding-inline: .6rem; }
+.pause-icon { display: block; margin-inline: auto; width: .73rem; height: .9rem; border-inline: .22rem solid currentColor; }
+.keyboard-help { font-size: .73rem; color: #d0d0c2; }
+.mission-panel { position: absolute; left: 50%; bottom: var(--edge-bottom); transform: translateX(-50%); max-width: min(90vw, 25rem); width: max-content; padding: .55rem .85rem; }
+.mission-panel p { margin: .21rem 0 .06rem; }
+.mission-name { color: #ffba5d; font-weight: 700; }
+.interact-prompt { color: #e8e1cf; }
+kbd { padding: 0 .23rem; border: 1px solid #9c9584; border-radius: .23rem; }
+.vehicle-panel { position: absolute; right: var(--edge-right); bottom: var(--edge-bottom); display: grid; gap: .15rem; padding: .35rem .6rem; }
+.vehicle-panel strong { font-size: 1.2em; }
+.vehicle-panel label { display: flex; gap: .33rem; align-items: center; }
+.vehicle-panel meter { width: 2.8rem; }
+
+.game-overlay {
+  z-index: 3;
+  background: #101210d9;
+  display: grid;
+  place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  touch-action: auto;
+}
+
+.game-dialog { padding: clamp(1rem, 4vw, 2.4rem); border-radius: 1rem; border: 1px solid #554e42; background: #21221f; width: min(100%, 33rem); max-height: 100%; overflow: auto; }
+.game-dialog h1 { margin-top: 0; font-size: clamp(1.25rem, 4vw, 2rem); }
+.game-dialog p { color: #ddd8cc; line-height: 1.5; }
+.pause-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.loading-dialog { text-align: center; }
+.loading-dialog progress { display: block; width: 100%; accent-color: #ff9e19; }
+.save-error { position: absolute; z-index: 1; top: max(5rem, calc(env(safe-area-inset-top) + 3.5rem)); right: max(.7rem, env(safe-area-inset-right)); max-width: min(54vw, 17rem); padding: .5rem; background: #47241e; border: 1px solid #e19786; border-radius: .4rem; font-size: .78rem; }
+
+.touch-controls { display: none; }
+@media (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: .55rem;
+    position: absolute;
+    inset: auto max(.7rem, env(safe-area-inset-right)) max(.7rem, env(safe-area-inset-bottom)) max(.7rem, env(safe-area-inset-left));
+    pointer-events: none;
+  }
+  .joystick, .touch-button { pointer-events: auto; touch-action: none; }
+  .joystick { width: clamp(5.6rem, 26vw, 8.5rem); aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #ffffff86; border-radius: 50%; background: #1c201dbd; }
+  .joystick-knob { width: 38%; aspect-ratio: 1; border-radius: 50%; background: #ffae3d; pointer-events: none; }
+  .touch-actions { display: grid; grid-template-columns: repeat(2, minmax(2.75rem, auto)); gap: .35rem; }
+  .touch-button { margin: 0; padding: .25rem .48rem; min-width: 44px; min-height: 44px; background: #262922ee; border: 1px solid #d8d4c7ad; color: #fff; font-size: .78rem; }
+  .touch-interact { background: #ff9e19; color: #20130c; }
+  .mission-panel { bottom: max(7.5rem, calc(env(safe-area-inset-bottom) + 7rem)); }
+  .vehicle-panel { top: max(4.15rem, calc(env(safe-area-inset-top) + 3.55rem)); bottom: auto; }
+  .interact-prompt kbd, .keyboard-help { display: none; }
+}
+@media (orientation: landscape) and (pointer: coarse) {
+  .joystick { width: min(7rem, 25dvh); }
+  .mission-panel { bottom: var(--edge-bottom); max-width: 42vw; }
+}

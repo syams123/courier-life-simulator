@@ -1,3 +1,3 @@
 # Pengiriman
 
-Memiliki penugasan, pemberhentian, dan hasil pengiriman. Implementasi gameplay belum tersedia.
+`mission.ts` memiliki aturan transisi tugas pertama, lokasi, paket, dan reward. `session/session.ts` menerjemahkan interaksi pemain dan collider ke transisi, serta membuat checkpoint.

@@ -10,4 +10,9 @@
 
 ## Phase 1 — Playable Foundation
 
-Mulai dari prototipe area kecil dengan adegan 3D, input desktop dan sentuh, kamera, dan tabrakan dasar. Tambahkan satu rangkaian pengambilan dan pengantaran paket yang dapat diuji. Tentukan skema simpan gameplay saat alur tersebut tersedia. Model, suara, ekonomi, dan manajemen ekspedisi akan mengikuti implementasi per domain.
+- Menu memuat 3D dan Rapier saat pemain memilih Mulai Baru atau Lanjutkan. Pengaturan, kredit, dan dukungan PWA Phase 0 tetap tersedia.
+- Graha Kenanga mencakup gudang, parkir motor, jaringan jalan, rumah pelanggan, dan perlengkapan jalan yang dibuat secara prosedural.
+- Kurir dan motor dapat dikendalikan melalui keyboard, mouse, atau layar sentuh. HUD menunjukkan peta, tujuan, paket, saldo, XP, dan status motor.
+- Misi pertama membawa satu paket dari supervisor ke pelanggan dan memberi Rp25.000 serta 40 XP sekali per profil. Progres pulih melalui checkpoint IndexedDB.
+- Model wajah pemilik, rig produksi, dan penyesuaian ke dokumen visual menunggu aset acuan. Avatar prosedural aktif dan adaptor GLB tersedia.
+- Pengujian dan cakupan perangkat tercatat di [QA_REPORT.md](QA_REPORT.md). Ekonomi, karier, dan manajemen perusahaan di luar misi pertama masih dalam pengembangan.

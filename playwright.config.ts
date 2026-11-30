@@ -4,7 +4,12 @@ export default defineConfig({
   testDir: './tests/e2e',
   use: {
     baseURL: 'http://127.0.0.1:4173',
-    launchOptions: { executablePath: process.env.MASKURIR_CHROMIUM_PATH },
+    launchOptions: {
+      executablePath: process.env.MASKURIR_CHROMIUM_PATH,
+      args: process.env.MASKURIR_SOFTWARE_WEBGL === '1'
+        ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+        : [],
+    },
   },
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } },

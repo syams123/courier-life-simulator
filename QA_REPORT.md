@@ -1,18 +1,27 @@
-# Laporan QA Phase 0
+# Laporan QA
 
-Pengujian dilakukan pada mesin cloud Linux dengan Node.js 24.22.3, npm 11.19.1, dan Chromium 156.
+## Baseline Phase 0
 
-| Pemeriksaan | Hasil |
+Sebelum perubahan, commit `9e8f1fe` diverifikasi ulang pada Node.js 24.22.3 dan Chromium 156. Typecheck, lint, build, dua unit test, dan empat tes Playwright lulus. Pengujian mencakup shell Indonesia, preferensi IndexedDB, dan kunjungan offline.
+
+## Phase 1 — Playable Foundation
+
+Runner Linux menggunakan Node.js 24.22.3, npm 11.19.1, dan Chromium 156. Tes WebGL memakai SwiftShader. Pengujian seluler menggunakan emulasi Pixel 7. Pada putaran akhir, instalasi, typecheck, lint, dan build lulus. Vitest lulus 7 tes. Playwright lulus 7 skenario dan melewati 3 penugasan yang sengaja dibatasi ke profil input yang sesuai.
+
+| Pemeriksaan | Cakupan |
 | --- | --- |
-| `npm ci` | Berhasil dari lockfile |
-| `npm run dev` | Halaman dan entry React dilayani oleh Vite |
-| `npm run typecheck` | Lulus dengan TypeScript strict |
-| `npm run lint` | Lulus |
-| `npm test` | 2 lulus. Nilai default dan persistensi melintasi pembukaan ulang database |
-| `npm run build` | Lulus. Menghasilkan halaman, bundel, manifest, service worker, serta lisensi |
-| `npm run test:e2e` | 4 skenario lulus dalam 5 pengulangan, total 20 eksekusi. Chromium desktop dan emulasi Pixel 7 memeriksa shell, penyimpanan setelah reload, dan akses offline |
-| `npm audit` | 0 kerentanan dilaporkan pada audit lockfile saat pengujian |
+| `npm ci` | Instalasi dari lockfile yang sama dengan Phase 0 |
+| `npm run typecheck` dan `npm run lint` | TypeScript strict dan ESLint |
+| `npm test` | Tujuh unit test meliputi aturan tahapan, lokasi, paket, reward tunggal, batas turun motor, kontrol, migrasi, dan save/load |
+| `npm run build` | Build produksi dan precache PWA. Vite memperingatkan ukuran bundel 3D dan Rapier. Bundel menu dimuat terpisah dari scene sekitar 1,01 MB dan Rapier sekitar 2,24 MB sebelum kompresi. |
+| Playwright desktop | Berlari sampai tertahan dinding, mengambil dan memuat paket, menaiki motor, menolak turun ketika bergerak, mengerem, parkir, serah terima, Rp25.000 dan 40 XP, pemuatan ulang checkpoint offline, dan konfirmasi Mulai Baru |
+| Playwright Pixel 7 | Alur pengiriman lengkap lewat joystick dan tombol sentuh. Minimap, jeda, dan interaksi terlihat setelah beralih ke viewport landscape. |
+| Playwright WebGL | Memicu kehilangan konteks di Chromium desktop, memeriksa jeda, memulihkan konteks, lalu berinteraksi kembali |
+| Smoke render Low, Medium, High | Low pada Playwright. High membuka 3D desktop dan Medium membuka 3D emulasi Pixel 7 dengan DPR sekitar 1,25 tanpa exception halaman. |
+| Regresi Phase 0 | Menu, preferensi setelah reload, dan shell offline di Chromium desktop dan Pixel 7 |
 
-Pemeriksaan offline awal menemukan service worker belum mengambil kendali pada kunjungan pertama. Build akhir mengaktifkan `clientsClaim` dan skenario offline lulus ulang pada kedua profil. Pengujian juga menunggu perubahan checkbox setelah penyimpanan asinkron selesai.
+### Belum diverifikasi
 
-Instalasi PWA pada perangkat fisik Android dan iOS, Safari, alur pembaruan antarversi, deployment di Cloudflare, serta rendering dan fisika 3D belum diuji. Profil Pixel 7 adalah emulasi browser desktop.
+- Safari dan perangkat Android atau iOS fisik, termasuk notch perangkat, instalasi PWA, pembaruan antarversi, dan performa GPU.
+- Pengujian per-frame atau target FPS. Profil SwiftShader menguji perilaku.
+- Deployment Cloudflare Pages, substitusi GLB dengan wajah pemilik, dan kecocokan terhadap master branding atau UI/UX yang tidak tersedia di workspace.
